@@ -1,0 +1,31 @@
+[project]
+name = "docs_drafter"
+version = "0.1.0"
+description = "docs_drafter using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]==1.9.3",
+    "litellm==1.75.3",
+    "fastapi",
+    "apscheduler",
+    "email-validator",
+    "fastapi-sso",
+    "python-dotenv",
+    "python-docx",
+]
+
+[project.scripts]
+docs_drafter = "docs_drafter.main:run"
+run_crew = "docs_drafter.main:run"
+train = "docs_drafter.main:train"
+replay = "docs_drafter.main:replay"
+test = "docs_drafter.main:test"
+run_with_trigger = "docs_drafter.main:run_with_trigger"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"

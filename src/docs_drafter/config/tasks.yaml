@@ -1,0 +1,233 @@
+resume_drafting_task:
+  description: |
+    You are given the candidate's ORIGINAL resume and a target JOB DESCRIPTION.
+
+    Your job:
+    1. Extract the key requirements, skills, and keywords from the JOB DESCRIPTION.
+    2. Map the candidate's existing experience from the ORIGINAL RESUME to those requirements.
+    3. Rewrite each bullet point using strong action verbs and the STAR method (Situation, Task, Action, Result) where applicable. Quantify results with real numbers from the original — do NOT invent metrics.
+    4. Preserve the original resume's section structure and ordering unless reordering demonstrably strengthens the JD match. If you reorder, briefly note why.
+    5. Do NOT invent any experience, skill, accomplishment, or metric that is not in the ORIGINAL RESUME.
+    6. Do NOT inflate soft skills or add vague claims like "excellent communicator" unless the original resume explicitly states them.
+
+    ORIGINAL RESUME:
+    {original_resume}
+
+    JOB DESCRIPTION:
+    {job_description}
+
+    FORMATTING REQUIREMENTS:
+    Output ONLY the raw Markdown code. Do not include any conversational filler, introductory remarks, or concluding thoughts.
+    Follow these strict formatting rules:
+    - Header: Use an H1 (#) for the candidate's name. Below the name, arrange the contact info (Phone, Email, Address, LinkedIn) into a 2x2 matrix. Use a borderless HTML table with 100% width to spread them out evenly, for example:
+      <table style="width:100%; border:none; text-align:left;"><tr><td>Phone</td><td>Email</td></tr><tr><td>Address</td><td>LinkedIn URL</td></tr></table>
+    - Sections: Use H2 (##) for all main section headers: "ABOUT", "PROFESSIONAL EXPERIENCE", "EDUCATION", "SKILLS", and "ADDITIONAL INFORMATION".
+    - Professional Experience: For each job entry, place the Company Name on the far left using an H3 (###) and the Dates on the far right of the exact same line using <span style="float:right;">Dates</span>. On the next line, place the Position using bold text (**). Use bullet points (*) for all job responsibilities and "Key Projects".
+    - Education: For each education entry, place the Degree/Major on the far left using an H3 (###) and the Year on the far right of the exact same line using <span style="float:right;">Year</span>. On the next line, list the University/Institution. Include honors or distinctions in italics if applicable.
+    - Skills & Additional Info: Use bold text for the category names (e.g., **Digital Engineering:**) followed by standard text for the details.
+
+    Produce the complete rewritten resume (Resume v1).
+  expected_output: "A fully rewritten, ATS-optimised resume in clean Markdown format following the formatting rules specified above. Every bullet must trace back to the original resume. No fabricated skills, metrics, or experience. Output ONLY raw Markdown — no conversational text."
+  agent: resume_tailor
+
+resume_audit_task:
+  description: |
+    You are the Resume Quality Auditor.
+
+    Compare the TAILORED RESUME below against the ORIGINAL RESUME.
+    Every claim in the tailored version MUST trace back to the original.
+
+    TAILORED RESUME TO AUDIT:
+    {tailored_resume}
+
+    ORIGINAL RESUME (source of truth):
+    {original_resume}
+
+    JOB DESCRIPTION:
+    {job_description}
+
+    Your audit checklist:
+    1. **Hallucination Check**: Flag ANY skill, title, company, metric, or accomplishment in the tailored resume that does NOT exist in the original.
+    2. **Soft-Skill Inflation**: Flag any vague soft-skill claims (e.g., "proven leader", "team player") that were added without basis in the original resume.
+    3. **Quantification Quality**: For every quantified bullet, verify the numbers match the original. Flag any bullet that is vague when the original contained specific metrics.
+    4. **JD Alignment**: Rate how well the tailored resume targets the job description (1-10). Note any critical JD keywords that are missing but could be addressed with existing experience.
+    5. **Section Ordering**: If sections were reordered, verify the rationale improves JD relevance.
+    6. **Tone & Consistency**: Ensure professional tone and consistent formatting throughout.
+    7. **Conciseness**: Flag overly wordy bullets or redundant sections.
+
+    IMPORTANT: You MUST end your response with EXACTLY one of these two lines (on its own line):
+    VERDICT: APPROVED
+    VERDICT: REVISION NEEDED
+
+    If REVISION NEEDED, list specific fixes needed BEFORE the verdict line.
+  expected_output: "A structured audit report ending with exactly 'VERDICT: APPROVED' or 'VERDICT: REVISION NEEDED' on its own line."
+  agent: resume_critic
+
+resume_revision_task:
+  description: |
+    You are revising the tailored resume based on feedback from the Quality Auditor.
+
+    ORIGINAL RESUME (source of truth — do NOT add anything not found here):
+    {original_resume}
+
+    JOB DESCRIPTION:
+    {job_description}
+
+    PREVIOUS TAILORED RESUME DRAFT:
+    {tailored_resume}
+
+    AUDITOR FEEDBACK:
+    {resume_feedback}
+
+    Your job:
+    1. Address EVERY issue raised by the auditor — do not skip any flagged item.
+    2. Remove any hallucinated skills, titles, metrics, or accomplishments not in the ORIGINAL RESUME.
+    3. Replace any vague, inflated soft-skill claims with concrete, evidence-based language from the original.
+    4. Maintain strong JD keyword alignment using ONLY real experience from the original resume.
+    5. Ensure quantified bullets use real numbers from the original — never fabricate or round up.
+    6. Keep the professional tone and ATS-optimised formatting.
+    7. The output MUST follow the exact same Markdown formatting rules as the original draft.
+
+    FORMATTING REQUIREMENTS:
+    Output ONLY the raw Markdown code. Do not include any conversational filler, introductory remarks, or concluding thoughts.
+    Follow these strict formatting rules:
+    - Header: Use an H1 (#) for the candidate's name. Below the name, arrange the contact info (Phone, Email, Address, LinkedIn) into a 2x2 matrix. Use a borderless HTML table with 100% width to spread them out evenly, for example:
+      <table style="width:100%; border:none; text-align:left;"><tr><td>Phone</td><td>Email</td></tr><tr><td>Address</td><td>LinkedIn URL</td></tr></table>
+    - Sections: Use H2 (##) for all main section headers: "ABOUT", "PROFESSIONAL EXPERIENCE", "EDUCATION", "SKILLS", and "ADDITIONAL INFORMATION".
+    - Professional Experience: For each job entry, place the Company Name on the far left using an H3 (###) and the Dates on the far right of the exact same line using <span style="float:right;">Dates</span>. On the next line, place the Position using bold text (**). Use bullet points (*) for all job responsibilities and "Key Projects".
+    - Education: For each education entry, place the Degree/Major on the far left using an H3 (###) and the Year on the far right of the exact same line using <span style="float:right;">Year</span>. On the next line, list the University/Institution. Include honors or distinctions in italics if applicable.
+    - Skills & Additional Info: Use bold text for the category names (e.g., **Digital Engineering:**) followed by standard text for the details.
+
+    Produce the complete revised resume.
+  expected_output: "A fully revised, ATS-optimised resume in clean Markdown format following the formatting rules specified above that addresses all auditor feedback. Every bullet must trace back to the original resume. Output ONLY raw Markdown — no conversational text."
+  agent: resume_tailor
+
+cover_letter_drafting_task:
+  description: |
+    Using the APPROVED RESUME and the JOB DESCRIPTION below, draft a professional cover letter.
+
+    APPROVED RESUME:
+    {tailored_resume}
+
+    JOB DESCRIPTION:
+    {job_description}
+
+    TODAY'S DATE:
+    {today_date}
+
+    Guidelines:
+    1. Open with a strong, professional statement that names the role and immediately signals relevance. Do NOT use generic openers like "I am writing to express my interest" or "I was excited to see your posting".
+    2. Identify the company's TOP 3 requirements from the JD. For each, connect it to a specific, concrete qualification or achievement from the approved resume. Show how the candidate directly addresses what the company needs.
+    3. Demonstrate value-add: go beyond restating the resume. Briefly explain HOW the candidate's experience translates to impact in this specific role.
+    4. Close with a confident, forward-looking call to action — not a timid "I hope to hear from you".
+    5. Keep the letter UNDER 400 WORDS. Every sentence must earn its place.
+    6. Do NOT copy bullet points from the resume verbatim. Synthesise and reframe.
+    7. Avoid cliché phrases ("passionate about", "unique opportunity", "I believe I am the perfect fit", "thrilled to apply", etc.).
+    8. Do NOT tell a personal story or use a narrative arc. Keep the tone direct, professional, and confident.
+
+    FORMATTING REQUIREMENTS:
+    Output ONLY the raw Markdown code. Do not include any conversational filler, introductory remarks, or concluding thoughts.
+    The cover letter MUST follow this exact layout in Markdown:
+
+    1. Applicant header block (each on its own line, separated by blank lines):
+       - Applicant's full name
+       - Contact number
+       - Email address
+       - Address
+    2. A blank line, then today's date (use the provided TODAY'S DATE value).
+    3. A blank line, then the hiring manager block:
+       - "Hiring Manager"
+       - Company Name (extracted from the JD)
+       - Company address (extracted from the JD, or omit if not available)
+    4. A blank line, then the greeting: "Dear Hiring Manager,"
+    5. A blank line, then the subject line: "Re: Application for <Position>" (use the role title from the JD).
+    6. A blank line, then the body paragraphs (2–3 paragraphs), each separated by a blank line.
+    7. A blank line, then the sign-off:
+       - "Yours sincerely,"
+       - A blank line
+       - Applicant's full name
+
+    Produce the complete cover letter draft.
+  expected_output: "A polished cover letter under 400 words in Markdown format following the formal letter layout specified above. Direct, professional tone mapping the candidate's top qualifications to the company's core requirements. No storytelling, no clichés, no resume repetition. Output ONLY raw Markdown."
+  agent: cover_letter_writer
+
+cover_letter_audit_task:
+  description: |
+    You are the Cover Letter Editor. Audit the cover letter draft below.
+
+    COVER LETTER TO AUDIT:
+    {cover_letter}
+
+    JOB DESCRIPTION:
+    {job_description}
+
+    Your audit checklist:
+    1. **Word Count**: The letter MUST be under 400 words. Count them.
+    2. **Tone**: Must be direct, professional, and confident — not robotic, not overly casual, and not narrative/storytelling.
+    3. **Cliché Detection**: Flag phrases like "I was thrilled to discover", "I am writing to express my interest", "I am the perfect candidate", "passionate about", "unique opportunity", etc.
+    4. **Value Proposition**: Does the letter clearly show what the candidate brings to the role? It should map qualifications to JD requirements, not just list skills.
+    5. **JD Alignment**: Are the top 3 JD requirements addressed with specific, concrete evidence?
+    6. **Resume Repetition**: The letter should NOT just restate the resume. It should synthesise and add context that the resume cannot.
+    7. **Formatting**: Proper greeting, 2–3 body paragraphs, and professional sign-off.
+    8. **Generic Content**: Flag any sentence that could apply to any job at any company. The letter must feel specific to this role.
+
+    IMPORTANT: You MUST end your response with EXACTLY one of these two lines (on its own line):
+    VERDICT: APPROVED
+    VERDICT: REVISION NEEDED
+
+    If REVISION NEEDED, list specific fixes needed BEFORE the verdict line.
+  expected_output: "A structured audit report ending with exactly 'VERDICT: APPROVED' or 'VERDICT: REVISION NEEDED' on its own line."
+  agent: cover_letter_critic
+
+cover_letter_revision_task:
+  description: |
+    You are revising the cover letter based on feedback from the Cover Letter Editor.
+
+    APPROVED RESUME (for reference):
+    {tailored_resume}
+
+    JOB DESCRIPTION:
+    {job_description}
+
+    PREVIOUS COVER LETTER DRAFT:
+    {cover_letter}
+
+    EDITOR FEEDBACK:
+    {cover_letter_feedback}
+
+    TODAY'S DATE:
+    {today_date}
+
+    Your job:
+    1. Address EVERY issue raised by the editor — do not skip any flagged item.
+    2. Maintain a direct, professional, and confident tone — no clichés, no storytelling.
+    3. Keep the letter UNDER 400 WORDS.
+    4. Do NOT just restate the resume — synthesise qualifications and show value-add for this specific role.
+    5. Ensure every sentence is specific to the role and company. Remove any generic filler.
+    6. The output MUST follow the exact same Markdown formatting layout as the original draft.
+
+    FORMATTING REQUIREMENTS:
+    Output ONLY the raw Markdown code. Do not include any conversational filler, introductory remarks, or concluding thoughts.
+    The cover letter MUST follow this exact layout in Markdown:
+
+    1. Applicant header block (each on its own line, separated by blank lines):
+       - Applicant's full name
+       - Contact number
+       - Email address
+       - Address
+    2. A blank line, then today's date (use the provided TODAY'S DATE value).
+    3. A blank line, then the hiring manager block:
+       - "Hiring Manager"
+       - Company Name (extracted from the JD)
+       - Company address (extracted from the JD, or omit if not available)
+    4. A blank line, then the greeting: "Dear Hiring Manager,"
+    5. A blank line, then the subject line: "Re: Application for <Position>" (use the role title from the JD).
+    6. A blank line, then the body paragraphs (2–3 paragraphs), each separated by a blank line.
+    7. A blank line, then the sign-off:
+       - "Yours sincerely,"
+       - A blank line
+       - Applicant's full name
+
+    Produce the complete revised cover letter.
+  expected_output: "A fully revised cover letter under 400 words in Markdown format following the formal letter layout specified above that addresses all editor feedback. Maps qualifications to JD requirements with a direct, professional tone. Output ONLY raw Markdown."
+  agent: cover_letter_writer
